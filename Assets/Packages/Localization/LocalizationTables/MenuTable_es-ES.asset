@@ -168,6 +168,10 @@ MonoBehaviour:
     m_Localized: Seguir jugando
     m_Metadata:
       m_Items: []
+  - m_Id: 55156120524177408
+    m_Localized: Creditos
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

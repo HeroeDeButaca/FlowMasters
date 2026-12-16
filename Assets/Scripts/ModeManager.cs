@@ -16,6 +16,7 @@ public class CompetitiveMode
     public int TableHeight;
     public int TableWidth;
     public int NodesPerBoard;
+    public bool HasExtraTime;
 }
 
 public class ModeManager : MonoBehaviour
@@ -111,10 +112,10 @@ public class ModeManager : MonoBehaviour
     {
         PlayerData.Instance.UserData.GamesPlayed++;
 
-        if (PlayerData.Instance.UserData.GamesPlayed >= 10)
-            IconUnlocker.Instance.UnlockIcon(1);
-        else if (PlayerData.Instance.UserData.GamesPlayed >= 25)
+        if (PlayerData.Instance.UserData.GamesPlayed >= 25)
             IconUnlocker.Instance.UnlockIcon(8);
+        else if (PlayerData.Instance.UserData.GamesPlayed >= 10)
+            IconUnlocker.Instance.UnlockIcon(1);
 
         PlayerData.Instance.SelectedMode = mode;
         AudioManager.Instance.StopBGM();

@@ -163,6 +163,10 @@ MonoBehaviour:
     m_Key: Menu.QuitGame.KeepPlayingBtn
     m_Metadata:
       m_Items: []
+  - m_Id: 55156120524177408
+    m_Key: Menu.Credits.Title
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

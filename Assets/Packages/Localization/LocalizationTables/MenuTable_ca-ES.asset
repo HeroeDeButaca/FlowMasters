@@ -141,7 +141,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 47842684488400896
-    m_Localized: Benvolgut a Flow Masters!
+    m_Localized: Benvingut a Flow Masters!
     m_Metadata:
       m_Items: []
   - m_Id: 47842774506553344
@@ -166,6 +166,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 48132191565660160
     m_Localized: Continua jugant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55156120524177408
+    m_Localized: "Cr\xE8dits"
     m_Metadata:
       m_Items: []
   references:

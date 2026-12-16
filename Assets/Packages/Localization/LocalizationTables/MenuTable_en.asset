@@ -170,6 +170,10 @@ MonoBehaviour:
     m_Localized: Keep playing
     m_Metadata:
       m_Items: []
+  - m_Id: 55156120524177408
+    m_Localized: Credits
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

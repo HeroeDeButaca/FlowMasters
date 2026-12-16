@@ -38,9 +38,6 @@ public class IconData : ScriptableObject
 
         _initialized = true;
 
-        if (!IsVisible)
-            IconSprite = null;
-
         RequerimentLocale.StringChanged += UpdateName;
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         RequerimentLocale.RefreshString();

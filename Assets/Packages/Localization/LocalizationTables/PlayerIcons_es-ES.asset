@@ -74,6 +74,14 @@ MonoBehaviour:
     m_Localized: Es un secreto
     m_Metadata:
       m_Items: []
+  - m_Id: 52177153924022272
+    m_Localized: Juega Mountain of Despair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52177464260575232
+    m_Localized: Juega Power Labyrinth
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

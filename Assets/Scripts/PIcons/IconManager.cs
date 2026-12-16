@@ -105,11 +105,11 @@ public class IconManager : MonoBehaviour
     {
         Sprite iconSprite = null;
 
-        if(_iconsData[id].IconId == id)
+        try
         {
             iconSprite = _iconsData[id].IconSprite;
         }
-        else
+        catch
         {
             for (int i = 0; i < _iconsData.Length; i++)
             {

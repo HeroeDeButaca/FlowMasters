@@ -5,6 +5,7 @@ using UnityEngine.UI;
 using TMPro;
 using Proyecto26;
 using System.Collections;
+using System;
 
 public class TimesOutManager : MonoBehaviour
 {
@@ -23,6 +24,13 @@ public class TimesOutManager : MonoBehaviour
     private Button _returnMenuButton;
 
     private const string _databaseLink = "https://flowfreelikegameleaderboard-default-rtdb.europe-west1.firebasedatabase.app/";
+    private const string _timeApiUrl = "https://timeapi.io/api/v1/time/current/utc";
+
+    [Serializable]
+    private class WorldTimeResponse
+    {
+        public string utc_time;
+    }
 
     public static TimesOutManager Instance;
 
@@ -68,37 +76,71 @@ public class TimesOutManager : MonoBehaviour
         string key = $"{playerName}_Mode{modeId}";
         string url = $"{_databaseLink}{modeId}/{key}.json";
 
-        RestClient.Get(url).Then(response =>
+        RestClient.Get(_timeApiUrl).Then(timeResponse =>
         {
-            LeaderboardData data;
+            string serverDateString = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
 
-            if (response != null && !string.IsNullOrEmpty(response.Text) && response.Text != "null")
+            if (timeResponse != null && !string.IsNullOrEmpty(timeResponse.Text))
             {
-                data = JsonUtility.FromJson<LeaderboardData>(response.Text);
+                try
+                {
+                    WorldTimeResponse timeData = JsonUtility.FromJson<WorldTimeResponse>(timeResponse.Text);
+
+                    if(DateTime.TryParse(timeData.utc_time,
+                      System.Globalization.CultureInfo.InvariantCulture,
+                      System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal,
+                      out DateTime parsedDate))
+                    {
+                        serverDateString = parsedDate.ToString("yyyy-MM-dd HH:mm:ss");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning($"No se pudo parsear la hora del servidor: {ex.Message}");
+                }
             }
-            else
+
+            // 2. Una vez que tenemos la hora, procedemos a obtener y actualizar el Leaderboard
+            RestClient.Get(url).Then(response =>
             {
-                data = new LeaderboardData(modeId, playerName, iconId, score);
-            }
+                LeaderboardData data;
 
-            if (data.TotalPoints < score)
-                data.TotalPoints = score;
+                if (response != null && !string.IsNullOrEmpty(response.Text) && response.Text != "null")
+                {
+                    data = JsonUtility.FromJson<LeaderboardData>(response.Text);
+                    if (data.TotalPoints >= score)
+                        return;
+                }
+                else
+                {
+                    data = new LeaderboardData(modeId, playerName, iconId, score);
+                }
 
-            PlayerPrefs.SetInt("LastScore", score);
-            data.PlayerName = playerName;
-            data.ModeId = modeId;
-            data.IconId = iconId;
+                if (data.TotalPoints < score)
+                    data.TotalPoints = score;
+                
+                PlayerPrefs.SetInt("LastScore", score);
+                data.PlayerName = playerName;
+                data.ModeId = modeId;
+                data.IconId = iconId;
+                data.Date = serverDateString;
 
-            RestClient.Put(url, data)
-                .Then(_ => Debug.Log("Score updated"))
-                .Catch(err => Debug.LogError(err));
+                RestClient.Put(url, data)
+                    .Then(_ => Debug.Log("Score updated"))
+                    .Catch(err => Debug.LogError(err));
 
-            _returnMenuButton.interactable = true;
+                _returnMenuButton.interactable = true;
+            })
+            .Catch(err =>
+            {
+                Debug.LogError($"GET Firebase error: {err}");
+                _returnMenuButton.interactable = true;
+            });
 
-        })
-        .Catch(err =>
+        }).Catch(err =>
         {
-            Debug.LogError($"GET error: {err}");
+            // Si la API de tiempo falla completamente, puedes decidir si rechazar el post o usar DateTime.UtcNow como plan B
+            Debug.LogError($"Error obteniendo hora externa: {err}. Cancelando subida para evitar trampas.");
             _returnMenuButton.interactable = true;
         });
     }

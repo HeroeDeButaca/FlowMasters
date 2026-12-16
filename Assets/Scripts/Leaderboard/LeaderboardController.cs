@@ -1,6 +1,5 @@
 using Newtonsoft.Json;
 using Proyecto26;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,6 +10,7 @@ public class LeaderboardData
     public string PlayerName;
     public int IconId;
     public int TotalPoints;
+    public string Date;
 
     public LeaderboardData() { }
 

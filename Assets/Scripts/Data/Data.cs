@@ -19,7 +19,6 @@ public class Data
         PlayerId = Guid.NewGuid().ToString("N");
         PlayerName = playerName;
         IconId = 0;
-        GamesPlayed = 9;
         IconsUnlocked = new List<IconUnlocked>();
         IconsUnlocked.Add(new IconUnlocked(0, true));
     }

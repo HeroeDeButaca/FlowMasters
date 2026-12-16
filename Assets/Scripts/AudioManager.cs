@@ -47,6 +47,25 @@ public class AudioManager : MonoBehaviour
         _bgmSource.Stop();
     }
 
+    public void StopSFX(AudioClip sfxEffect)
+    {
+        foreach(AudioSource i in _sfxSources)
+        {
+            if(i.clip == sfxEffect)
+            {
+                i.Stop();
+            }
+        }
+    }
+
+    public void StopAllSFX()
+    {
+        foreach(AudioSource i in _sfxSources)
+        {
+            i.Stop();
+        }
+    }
+
     public void PlaySFX(AudioClip clip, float pitch = 1f)
     {
         foreach (AudioSource i in _sfxSources)

@@ -2,19 +2,32 @@ using UnityEngine;
 using UnityEngine.Events;
 using TMPro;
 
+public enum GameState { LoadingMap, InGame, Finished }
+
 public class GameController : MonoBehaviour
 {
-    private enum GameState { LoadingMap, InGame, Finished }
     private GameState _gameState = GameState.LoadingMap;
 
-    private float _currentTime;
-    private float _maxTime;
-    [SerializeField]
-    private TMP_Text _timeText;
+    public event System.Action<GameState> OnGameStateChanged;
+    public GameState CurrentGameState
+    {
+        get => _gameState;
+        set
+        {
+            if (_gameState == value)
+                return;
 
-    private bool _tickingTimeStarted = false;
+            _gameState = value;
+
+            OnGameStateChanged?.Invoke(_gameState);
+        }
+    }
+
     [SerializeField]
-    private AudioClip _tickingSfx;
+    private TimeManager _timeManager;
+
+    [SerializeField]
+    private ExtraTimeManager _extraTimeManager;
 
     private int _maxNodes;
 
@@ -41,41 +54,16 @@ public class GameController : MonoBehaviour
     {
         NodesGenerator.Instance.OnBoardReady.AddListener(delegate
         {
-            _gameState = GameState.InGame;
+            CurrentGameState = GameState.InGame;
         });
 
         _leaveGamePanel.SetVisible(false);
         TouchDetector.Instance.OnTableFilled.AddListener(TableFilled);
+        _timeManager.OnTimesUp.AddListener(OnTimesUp);
 
         SetGame();
 
         SetMusic();
-    }
-
-    void Update()
-    {
-        if (_gameState == GameState.InGame)
-        {
-            _currentTime -= Time.deltaTime;
-            _timeText.text = _currentTime.ToString("0");
-            if(_currentTime <= 10f && !_tickingTimeStarted)
-            {
-                _tickingTimeStarted = true;
-                AudioManager.Instance.PlaySFX(_tickingSfx);
-                _timeText.GetComponent<Animator>().SetBool("ticking", true);
-            }
-            else if (_currentTime <= 0f)
-            {
-                AntiCheat.Instance.CreateCheckpoint(CheckpointType.GameFinished);
-                _timeText.GetComponent<Animator>().SetBool("ticking", false);
-                TouchDetector.Instance.CanTouch = false;
-                _gameState = GameState.Finished;
-                _timeText.text = "0";
-                _leaveGamePanel.SetVisible(false);
-                TimesOutManager.Instance.ShowPanel(_completedBoards);
-            }
-
-        }
     }
 
     private void SetGame()
@@ -85,17 +73,25 @@ public class GameController : MonoBehaviour
         int height = mode.TableHeight;
         _maxNodes = mode.NodesPerBoard;
 
-        _maxTime = mode.TotalTime;
-        _currentTime = _maxTime;
-        _timeText.text = _currentTime.ToString("0");
+        _timeManager.Init(mode.TotalTime);
+        _extraTimeManager.Init(mode.HasExtraTime);
 
         BoardGenerator.Instance.GenerateBoard(width, height, _maxNodes);
+    }
+
+    private void OnTimesUp()
+    {
+        AntiCheat.Instance.CreateCheckpoint(CheckpointType.GameFinished);
+        TouchDetector.Instance.CanTouch = false;
+        CurrentGameState = GameState.Finished;
+        _leaveGamePanel.SetVisible(false);
+        TimesOutManager.Instance.ShowPanel(_completedBoards);
     }
 
     private void TableFilled()
     {
         PlayerData.Instance.UserData.BoardsCompleted++;
-        _gameState = GameState.LoadingMap;
+        CurrentGameState = GameState.LoadingMap;
         _completedBoards++;
         OnReset?.Invoke();
         _completedBoardsText.text = _completedBoards.ToString("0");
@@ -112,6 +108,7 @@ public class GameController : MonoBehaviour
     public void ReturnToMenu()
     {
         Destroy(PlayerData.Instance.gameObject);
+        AudioManager.Instance.StopAllSFX();
         AudioManager.Instance.StopBGM();
         UnityEngine.SceneManagement.SceneManager.LoadScene(0);
     }

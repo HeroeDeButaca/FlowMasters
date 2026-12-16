@@ -5,8 +5,10 @@ using UnityEngine;
 public class Cell
 {
     public GameObject AssociedGO;
+    public GameObject TimerGO;
     public Vector2Int Position;
     public bool IsFilled;
+    public bool HasClock;
     public List<Cell> Neighbors;
     public LineRenderer AssociedLineRenderer;
 
@@ -143,6 +145,8 @@ public class BoardGenerator : MonoBehaviour
         // Creamos un objeto de la clase tablero e inicializamos sus celdas
         GridBoard = new Grid(width, height);
 
+        //bool[,] timersPositions = null;
+
         // Creamos la parte fisica del tablero
         for (int x = 0; x < width; x++)
         {
@@ -153,6 +157,13 @@ public class BoardGenerator : MonoBehaviour
                 cellGO.transform.position = new Vector2(x, y);
                 GridBoard.Cells[x, y].AssociedGO = cellGO;
                 GridBoard.Cells[x, y].Position = new Vector2Int(x, y);
+
+                /*
+                if (timersPositions[x, y])
+                {
+
+                }
+                */
             }
         }
 
